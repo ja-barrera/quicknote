@@ -1,31 +1,24 @@
-# Fase 0
-## Inicialización en PowerShell
-Instalar Visual Studio C++ Build Tools (Desktop development with C++), WebView2, Rust MSVC, Node LTS y Git. https://v2.tauri.app/start/prerequisites/
-```powershell
-rustup update stable
-rustc --version
-cargo --version
-node --version
-npm --version
-git --version
-npm create tauri-app@latest
-# Elegir quicknote, npm, TypeScript/JavaScript, React, TypeScript
-cd quicknote
-npm install
-npm run tauri dev
-```
-## Pruebas de concepto (pendientes)
-- [ ] Atajo global desde navegador y editor, conflicto de registro y liberación al salir.
-- [ ] Ventana siempre encima, foco y Escape, restaurar contexto anterior.
-- [ ] Texto: pegar explícitamente; evaluar selección mediante UI Automation o copia controlada, sin monitoreo continuo.
-- [ ] Pantalla: evaluar captura regional Windows, DPI 100/150%, dos monitores y cancelación.
-- [ ] Bandeja: ocultar ventana, reabrir y salir explícitamente.
-- [ ] Markdown: crear archivo de prueba UTF-8, detectar modificación externa y rechazar ruta fuera de workspace.
-- [ ] Calidad: npm run build, cargo fmt --check, cargo clippy, cargo test.
-## Salida
-Resultados registrados por prueba, versión del SO y herramientas, riesgos y decisión sobre captura nativa. No se considera superada sin ejecución en Windows.
-## Fuentes
-https://v2.tauri.app/start/create-project/
-https://v2.tauri.app/plugin/global-shortcut/
-https://v2.tauri.app/plugin/clipboard/
-https://v2.tauri.app/security/capabilities/
+# Fase 0 — Fundamentos
+Estado: implementación funcional validada por usuario; cierre de calidad pendiente de iteración 007.
+
+| PoC | Entrega | Evidencia |
+|---|---|---|
+| 001 Atajos | 001 | Confirmación de usuario |
+| 002 Ventana flotante | 001 | Confirmación de usuario |
+| 005 Tray | 002 | Confirmación de usuario |
+| Portapapeles | 003 | Confirmación de usuario |
+| 003 Texto seleccionado | 004 | Confirmación de usuario, compatibilidad variable |
+| 004 Región | 005 / 005.1 | Corrección de cola validada |
+| 006 Markdown | 006 | TC-052–059 correctas |
+
+Ver `iterations/007-foundation-stabilization.md` para el procedimiento de cierre. No se afirma que todos los casos individuales anteriores hayan sido ejecutados. Edición externa, revisión y detección de conflictos de documentos se posponen a la fase de gestión de conocimiento.
+
+## Riesgos pendientes
+- UI Automation no universal; alternativa manual de portapapeles. Conflictos con atajos fijos; sin timeout propio de captura nativa.
+- Captura regional de un monitor, espera heurística de ocultación; verificar DPI y contenido protegido.
+- Borradores y cola en memoria, máximo una imagen activa y ocho pendientes; no hay recuperación de sesión.
+- Markdown y PNG no son una transacción multiarchivo: posible adjunto huérfano ante interrupción. No se actualizan documentos existentes. Rutas no constituyen sandbox frente a cambios externos maliciosos.
+- Sin mediciones verificadas de consumo o latencia; sin pruebas E2E de Windows automatizadas.
+
+## Siguiente fase (propuesta)
+008: bandeja de capturas persistente y recuperación de borradores; persistir texto, imagen y metadatos antes de procesamiento. SQLite para estado interno, Markdown continúa como fuente de verdad de notas. Migraciones y pruebas de recuperación. 009: gestión e indexación de documentos Markdown, búsqueda textual. Después: proveedor IA simulado y real, propuestas estructuradas y revisión segura. No introducir actualización de notas sin detección de conflictos y revisión previa.

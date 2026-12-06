@@ -27,3 +27,6 @@ El backend obtiene el destino desde la configuración local, comprueba que coinc
 Transpilación sintáctica TSX y pruebas existentes del reducer verificadas localmente. No se dispone de compilador Rust ni entorno Windows en la sesión de preparación.
 
 Commit sugerido: `feat(storage): persist captures as local Markdown notes`
+
+## Resultado de aceptación
+Usuario confirmó funcionamiento correcto; TC-052 a TC-059 marcadas como correctas. La ejecución de las pruebas unitarias Rust no fue confirmada por separado.
