@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
@@ -7,12 +7,14 @@ import ScreenSelector from "./ScreenSelector";
 
 type SelectionResult = { kind: "text" | "error"; value: string };
 
-type CapturedImage = { width: number; height: number; pngBase64: string };
+import { imageQueueReducer, initialImageQueue, MAX_PENDING_IMAGES } from "./imageQueue";
+import type { CapturedImage } from "./imageQueue";
 
 function CaptureWindow() {
   const [draft, setDraft] = useState("");
-  const [attachment, setAttachment] = useState<CapturedImage | null>(null);
-  const [screenPending, setScreenPending] = useState<CapturedImage | null>(null);
+  const [images, dispatchImage] = useReducer(imageQueueReducer, initialImageQueue);
+  const { attachment, pending: imageQueue, warning } = images;
+  const screenPending = imageQueue[0];
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -28,7 +30,6 @@ function CaptureWindow() {
 
   async function importClipboard(kind: "text" | "image") {
     if (pending.current) return;
-    if (kind === "image" && attachment && !window.confirm("¿Reemplazar la imagen adjunta?")) return;
     pending.current = true;
     setBusy(true);
     setError("");
@@ -37,7 +38,7 @@ function CaptureWindow() {
         const text = await invoke<string>("read_clipboard_text");
         setDraft(previous => previous ? `${previous}\n\n${text}` : text);
       } else {
-        setAttachment(await invoke<CapturedImage>("read_clipboard_image"));
+        dispatchImage({ type: "receive", image: await invoke<CapturedImage>("read_clipboard_image") });
       }
     } catch (cause) {
       setError(typeof cause === "string" ? cause : "No se pudo importar el contenido.");
@@ -93,26 +94,36 @@ function CaptureWindow() {
 
   useEffect(() => {
     let reading = false;
+    let again = false;
     let disposed = false;
+    let unlisten: (() => void) | undefined;
     async function drainScreen() {
-      if (reading || disposed || screenPending || busy) return;
+      if (disposed) return;
+      if (reading) { again = true; return; }
       reading = true;
       try {
-        const result = await invoke<{kind: "image"; value: CapturedImage} | {kind: "error"; value: string} | null>("take_screen_result");
-        if (result?.kind === "image") {
-          if (attachment) setScreenPending(result.value);
-          else setAttachment(result.value);
-          setError("");
-        } else if (result?.kind === "error") setError(result.value);
-      } catch (cause) { console.error("Screen delivery failed", cause); }
+        do {
+          again = false;
+          type ScreenResult = {kind: "image"; value: CapturedImage} | {kind: "error"; value: string} | null;
+          let result: ScreenResult;
+          do {
+            result = await invoke<ScreenResult>("take_screen_result");
+            if (result?.kind === "image") dispatchImage({ type: "receive", image: result.value });
+            else if (result?.kind === "error") setError(result.value);
+          } while (result && !disposed);
+        } while (again && !disposed);
+      } catch (cause) { console.error("Screen delivery failed", cause); setError("No se pudo recibir la captura de pantalla."); }
       finally { reading = false; }
     }
     const onFocus = () => { void drainScreen(); };
     window.addEventListener("focus", onFocus);
-    const timer = window.setInterval(() => { if (document.hasFocus()) void drainScreen(); }, 500);
+    void listen("quicknote-screen-ready", onFocus).then(stop => {
+      if (disposed) stop(); else { unlisten = stop; void drainScreen(); }
+    }).catch(cause => console.error("Screen listener failed", cause));
+    const timer = window.setInterval(onFocus, 500);
     void drainScreen();
-    return () => { disposed = true; window.removeEventListener("focus", onFocus); window.clearInterval(timer); };
-  }, [attachment, screenPending, busy]);
+    return () => { disposed = true; unlisten?.(); window.removeEventListener("focus", onFocus); window.clearInterval(timer); };
+  }, []);
 
   useEffect(() => {
     const focusInput = () => inputRef.current?.focus();
@@ -149,20 +160,21 @@ function CaptureWindow() {
         {attachment && <div className="attachment">
           <img src={`data:image/png;base64,${attachment.pngBase64}`} alt="Imagen adjunta" />
           <div><strong>Imagen adjunta</strong><span>{attachment.width} × {attachment.height} px</span></div>
-          <button disabled={busy} onClick={() => setAttachment(null)}>Quitar</button>
+          <button disabled={busy} onClick={() => dispatchImage({ type: "remove" })}>Quitar</button>
         </div>}
         {screenPending && <div className="attachment" role="group" aria-label="Confirmar reemplazo">
           <img src={`data:image/png;base64,${screenPending.pngBase64}`} alt="Nueva captura regional" />
-          <div><strong>¿Reemplazar imagen adjunta?</strong><span>{screenPending.width} × {screenPending.height} px</span></div>
-          <button onClick={() => { setAttachment(screenPending); setScreenPending(null); }}>Sí</button>
-          <button onClick={() => setScreenPending(null)}>No</button>
+          <div><strong>¿Reemplazar imagen adjunta?</strong><span>{screenPending.width} × {screenPending.height} px</span><span>{imageQueue.length} pendiente(s) de {MAX_PENDING_IMAGES}{imageQueue.length > 1 ? ` · ${imageQueue.length - 1} más en cola` : ""}</span></div>
+          <button onClick={() => dispatchImage({ type: "accept" })}>Sí</button>
+          <button onClick={() => dispatchImage({ type: "reject" })}>No</button>
         </div>}
+        {warning && <small role="alert">{warning} <button onClick={() => dispatchImage({ type: "dismiss" })}>Cerrar aviso</button></small>}
         {error && <small role="alert">{error}</small>}
         <div className="actions"><span>{draft.length} caracteres</span>
           <button onClick={hideWindow}>Ocultar <kbd>Esc</kbd></button>
         </div>
       </section>
-      <footer><span><i /> Borrador en memoria · POC</span><span>Iteración 005</span></footer>
+      <footer><span><i /> Borrador en memoria · POC</span><span>Iteración 005.1</span></footer>
     </main>
   );
 }

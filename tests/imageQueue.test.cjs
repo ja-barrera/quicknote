@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const { imageQueueReducer: reduce, initialImageQueue, MAX_PENDING_IMAGES } = require(process.argv[2]);
+const image = n => ({width:n,height:n,pngBase64:String(n)});
+const add = (state,n) => reduce(state,{type:'receive',image:image(n)});
+let s = [1,2,3,4].reduce(add,initialImageQueue);
+assert.equal(s.attachment.width,1); assert.deepEqual(s.pending.map(x=>x.width),[2,3,4]);
+s=reduce(s,{type:'reject'}); assert.equal(s.attachment.width,1); assert.equal(s.pending[0].width,3);
+s=reduce(s,{type:'accept'}); assert.equal(s.attachment.width,3); assert.equal(s.pending[0].width,4);
+s=reduce(s,{type:'remove'}); assert.equal(s.attachment.width,4); assert.equal(s.pending.length,0);
+s=reduce(s,{type:'remove'}); assert.equal(s.attachment,null);
+s=Array.from({length:MAX_PENDING_IMAGES+2},(_,i)=>i+1).reduce(add,initialImageQueue);
+assert.equal(s.pending.length,MAX_PENDING_IMAGES); assert.ok(s.warning); assert.equal(s.pending.at(-1).width,MAX_PENDING_IMAGES+1);
+assert.equal(reduce(s,{type:'dismiss'}).warning,'');
+console.log('Image queue: all assertions passed');
