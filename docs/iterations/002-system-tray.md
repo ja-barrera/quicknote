@@ -1,6 +1,6 @@
 # Iteración 002 — System Tray (POC-005)
 
-Base: iteración 001 validada por el usuario. Esta entrega está pendiente de validación en Windows.
+Base: iteración 001 validada por el usuario. El usuario confirmó que la implementación funciona correctamente en Windows. No se recibió un desglose individual de pruebas.
 
 ## Cambios
 - Activar la feature `tray-icon` de Tauri; no se agregan paquetes npm.

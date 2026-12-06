@@ -20,3 +20,16 @@ kbd { border: 1px solid #454854; border-radius: 4px; padding: 2px 4px; font-size
 footer { border-top: 1px solid #353842; padding-top: 10px; }
 footer i { display: inline-block; width: 6px; height: 6px; background: #63b695; border-radius: 50%; margin-right: 5px; }
 small[role="alert"] { color: #ffb5ae; }
+
+.clipboard-actions { display: flex; align-items: center; gap: 8px; }
+.clipboard-actions span { font-size: 11px; color: #a2a6b3; }
+.clipboard-actions button { background: #292640; border-color: #514a79; }
+.clipboard-actions button:hover:not(:disabled) { background: #39335b; }
+button:disabled { opacity: .5; cursor: wait; }
+.attachment { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #353842; border-radius: 8px; background: #20232b; }
+.attachment img { width: 100px; height: 72px; object-fit: contain; background: #17191f; border-radius: 4px; }
+.attachment div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.attachment span { color: #a2a6b3; font-size: 11px; }
+section { overflow-y: auto; }
+textarea { min-height: 75px; }
+small[role="alert"] { overflow-wrap: anywhere; font-size: 12px; }
