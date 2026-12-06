@@ -1,6 +1,6 @@
 mod infrastructure;
 
-use infrastructure::desktop::{shortcut_manager, window_manager};
+use infrastructure::desktop::{shortcut_manager, tray_manager, window_manager};
 use tauri::{AppHandle, WindowEvent};
 
 #[tauri::command]
@@ -15,6 +15,7 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
             shortcut_manager::register(app)?;
+            tray_manager::register(app)?;
             println!("[QuickNote] Application initialized");
             Ok(())
         })

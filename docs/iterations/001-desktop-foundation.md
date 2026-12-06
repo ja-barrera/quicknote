@@ -1,13 +1,13 @@
 # Iteración 001 — Atajo global y ventana flotante
 
-Estado: implementación entregada; validación Windows pendiente.
+Estado: funcionamiento general validado por el usuario en Windows; resultados individuales no comunicados.
 
 ## Aplicación
 Detener `npm run tauri dev`, extraer el ZIP en la raíz del repositorio y aceptar reemplazos.
 Ejecutar `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml` y `npm run tauri dev`.
 Cargo resolverá el plugin nuevo y actualizará Cargo.lock localmente. No se modifican dependencias npm.
 
-## Pruebas pendientes
+## Pruebas definidas (sin registro individual)
 - [ ] TC-001 Inicio sin ventana.
 - [ ] TC-002 Ctrl+Shift+N desde otra aplicación muestra QuickNote.
 - [ ] TC-003 Permanece encima de ventanas normales.

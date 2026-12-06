@@ -48,7 +48,7 @@ function App() {
         </div>
         {error && <small role="alert">{error}</small>}
       </section>
-      <footer><span><i /> Borrador en memoria · POC</span><span>Iteración 001</span></footer>
+      <footer><span><i /> Borrador en memoria · POC</span><span>Iteración 002</span></footer>
     </main>
   );
 }
