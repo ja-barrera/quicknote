@@ -6,6 +6,7 @@ fn window(app: &AppHandle) -> Result<WebviewWindow, String> {
 }
 
 pub fn show(app: &AppHandle) -> Result<(), String> {
+    if super::screen_manager::active() { return Ok(()); }
     let window = window(app)?;
     window.show().map_err(|e| e.to_string())?;
     window.unminimize().map_err(|e| e.to_string())?;

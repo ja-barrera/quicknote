@@ -1,6 +1,6 @@
 # Iteración 004 — Selected Text Capture
 
-Base: 003 validada. Estado: pendiente de compilación y validación en Windows.
+Base: 003 validada. Estado: validada por el usuario. Compatibilidad observada en el formulario: Bloc de notas, Word y Windows Terminal correctos; Chrome y Edge parciales; VS Code no funciona; lector PDF sin probar. TC-033 no marcado; no se presume validado.
 
 Ctrl+Shift+C obtiene la selección mediante Windows UI Automation (TextPattern), antes de mostrar QuickNote. No simula teclas, no lee ni escribe el portapapeles en esta ruta. Añade el texto al borrador y conserva la imagen. Un hilo COM MTA realiza la lectura; una cola en memoria y un evento entregan el resultado al frontend. Se verifica la ventana de origen antes y después, se rechazan campos que UIA identifica como contraseña y se limita la selección a 1 MiB. No se captura continuamente. El atajo puede entrar en conflicto con otras aplicaciones; si falla el registro, los controles previos siguen disponibles. No se garantiza acceso a todos los programas: usar Ctrl+C e Importar texto cuando UIA no exponga selección. Un proveedor UIA lento puede demorar la captura; no hay cancelación ni timeout propio en esta PoC. No se garantiza detección de todos los campos sensibles. No persistencia.
 

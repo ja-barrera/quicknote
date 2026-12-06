@@ -1,7 +1,7 @@
 mod infrastructure;
 
-use infrastructure::desktop::{clipboard_manager, selection_manager, shortcut_manager, tray_manager, window_manager};
-use tauri::{AppHandle, WindowEvent};
+use infrastructure::desktop::{clipboard_manager, screen_manager, selection_manager, shortcut_manager, tray_manager, window_manager};
+use tauri::{AppHandle, Manager, WindowEvent};
 
 #[tauri::command]
 fn hide_capture_window(app: AppHandle) -> Result<(), String> {
@@ -21,6 +21,12 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if window.label() == "screen-selector" {
+                if let WindowEvent::CloseRequested { api, .. } = event {
+                    api.prevent_close();
+                    screen_manager::cancel(window.app_handle());
+                }
+            }
             if window.label() == "main" {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
@@ -34,7 +40,11 @@ pub fn run() {
             hide_capture_window,
             clipboard_manager::read_clipboard_text,
             clipboard_manager::read_clipboard_image,
-            selection_manager::take_selection_results
+            selection_manager::take_selection_results,
+            screen_manager::screen_preview,
+            screen_manager::finish_screen_selection,
+            screen_manager::cancel_screen_selection,
+            screen_manager::take_screen_result
         ])
         .run(tauri::generate_context!())
         .expect("Error while running QuickNote");
