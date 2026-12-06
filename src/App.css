@@ -35,3 +35,11 @@ textarea { min-height: 75px; }
 small[role="alert"] { overflow-wrap: anywhere; font-size: 12px; }
 
 .selection-hint { color: #969aa8; font-size: 11px; }
+
+.workspace-row, .storage-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.workspace-row span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; color:#a2a6b3; }
+.note-title { width:100%; background:#20232b; border:1px solid #353842; border-radius:6px; color:inherit; padding:8px; font:inherit; font-size:13px; }
+.storage-actions .save-note { background:#6558cc; border-color:#8174e8; }
+.saved-note { color:#83d2a5; overflow-wrap:anywhere; }
+.capture-window > section > * { flex-shrink:0; }
+.capture-window textarea { flex:1 0 90px; }

@@ -17,7 +17,55 @@ function CaptureWindow() {
   const screenPending = imageQueue[0];
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [workspace, setWorkspace] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [storageBusy, setStorageBusy] = useState(false);
+  const [saved, setSaved] = useState("");
+  const storageLock = useRef(false);
   const pending = useRef(false);
+
+  useEffect(() => {
+    let disposed = false;
+    void invoke<string | null>("get_workspace").then(value => {
+      if (!disposed) setWorkspace(value);
+    }).catch(cause => { if (!disposed) setError(String(cause)); });
+    return () => { disposed = true; };
+  }, []);
+
+  async function chooseWorkspace() {
+    if (storageLock.current) return;
+    storageLock.current = true;
+    setStorageBusy(true);
+    setError("");
+    try {
+      const selected = await invoke<string | null>("choose_workspace");
+      if (selected !== null) setWorkspace(selected);
+    } catch (cause) { setError(String(cause)); }
+    finally { storageLock.current = false; setStorageBusy(false); }
+  }
+
+  async function saveNote() {
+    if (storageLock.current || pending.current || imageQueue.length || !workspace || !title.trim() || (!draft.trim() && !attachment)) return;
+    storageLock.current = true;
+    setStorageBusy(true);
+    setError("");
+    setSaved("");
+    try {
+      const name = await invoke<string>("save_markdown", {
+        title, text: draft, pngBase64: attachment?.pngBase64 ?? null, expectedWorkspace: workspace,
+      });
+      setSaved(`Guardado: ${name}. El borrador se conserva.`);
+    } catch (cause) { setError(String(cause)); }
+    finally { storageLock.current = false; setStorageBusy(false); }
+  }
+
+  function clearDraft() {
+    if (storageLock.current || pending.current || imageQueue.length) return;
+    if (!window.confirm("¿Vaciar el borrador actual? Los archivos guardados no se eliminarán.")) return;
+    setDraft(""); setTitle(""); setSaved("");
+    dispatchImage({ type: "remove" });
+  }
+
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   async function hideWindow() {
@@ -155,6 +203,11 @@ function CaptureWindow() {
           <button disabled={busy} onClick={() => void importClipboard("image")}>Importar imagen</button>
           {busy && <span role="status">Leyendo…</span>}
         </div>
+        <div className="workspace-row">
+          <span title={workspace ?? "Sin carpeta"}>{workspace ?? "Selecciona una carpeta de conocimiento"}</span>
+          <button disabled={storageBusy} onClick={() => void chooseWorkspace()}>Carpeta…</button>
+        </div>
+        <input className="note-title" aria-label="Título de la nota" placeholder="Título de la nota" maxLength={120} value={title} onChange={e => setTitle(e.target.value)} />
         <textarea ref={inputRef} value={draft} onChange={event => setDraft(event.target.value)}
           placeholder="Escribe, pega o importa algo que quieras recordar…" aria-label="Contenido de la captura" />
         {attachment && <div className="attachment">
@@ -170,11 +223,17 @@ function CaptureWindow() {
         </div>}
         {warning && <small role="alert">{warning} <button onClick={() => dispatchImage({ type: "dismiss" })}>Cerrar aviso</button></small>}
         {error && <small role="alert">{error}</small>}
+        {saved && <small role="status" className="saved-note">{saved}</small>}
+        {imageQueue.length > 0 && <small>Resuelve las imágenes pendientes antes de guardar.</small>}
+        <div className="storage-actions">
+          <button className="save-note" disabled={storageBusy || busy || !workspace || !title.trim() || (!draft.trim() && !attachment) || imageQueue.length > 0} onClick={() => void saveNote()}>{storageBusy ? "Procesando…" : "Guardar Markdown"}</button>
+          <button disabled={storageBusy || busy || imageQueue.length > 0} onClick={clearDraft}>Vaciar borrador</button>
+        </div>
         <div className="actions"><span>{draft.length} caracteres</span>
           <button onClick={hideWindow}>Ocultar <kbd>Esc</kbd></button>
         </div>
       </section>
-      <footer><span><i /> Borrador en memoria · POC</span><span>Iteración 005.1</span></footer>
+      <footer><span><i /> Markdown local · POC</span><span>Iteración 006</span></footer>
     </main>
   );
 }
