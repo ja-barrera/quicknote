@@ -33,3 +33,5 @@ button:disabled { opacity: .5; cursor: wait; }
 section { overflow-y: auto; }
 textarea { min-height: 75px; }
 small[role="alert"] { overflow-wrap: anywhere; font-size: 12px; }
+
+.selection-hint { color: #969aa8; font-size: 11px; }

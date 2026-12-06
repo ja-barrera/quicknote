@@ -1,7 +1,7 @@
 use tauri::App;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
-use super::window_manager;
+use super::{selection_manager, window_manager};
 
 pub fn register(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let shortcut = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyN);
@@ -13,5 +13,15 @@ pub fn register(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         }
     })?;
     println!("[QuickNote] Registered shortcut: Ctrl+Shift+N");
+    let selection = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyC);
+    // A conflict with another application must not disable normal capture.
+    match app.global_shortcut().on_shortcut(selection, |app, _, event| {
+        if event.state() == ShortcutState::Pressed {
+            selection_manager::capture(app);
+        }
+    }) {
+        Ok(()) => println!("[QuickNote] Registered shortcut: Ctrl+Shift+C"),
+        Err(error) => eprintln!("[QuickNote] Selection shortcut unavailable: {error}"),
+    }
     Ok(())
 }

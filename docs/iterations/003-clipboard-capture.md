@@ -1,6 +1,6 @@
 # Iteración 003 — Clipboard Capture
 
-Base: iteración 002 validada por el usuario. Iteración 003 pendiente de validación en Windows.
+Base: iteración 002 validada por el usuario. Iteración 003 validada por el usuario en Windows (confirmación general; sin resultados individuales).
 
 ## Cambios
 - Importar texto mediante botón: añade el contenido al borrador, sin borrar el anterior.

@@ -1,6 +1,6 @@
 mod infrastructure;
 
-use infrastructure::desktop::{clipboard_manager, shortcut_manager, tray_manager, window_manager};
+use infrastructure::desktop::{clipboard_manager, selection_manager, shortcut_manager, tray_manager, window_manager};
 use tauri::{AppHandle, WindowEvent};
 
 #[tauri::command]
@@ -33,7 +33,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             hide_capture_window,
             clipboard_manager::read_clipboard_text,
-            clipboard_manager::read_clipboard_image
+            clipboard_manager::read_clipboard_image,
+            selection_manager::take_selection_results
         ])
         .run(tauri::generate_context!())
         .expect("Error while running QuickNote");

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
+
+type SelectionResult = { kind: "text" | "error"; value: string };
 
 type CapturedImage = { width: number; height: number; pngBase64: string };
 
@@ -43,6 +46,49 @@ function App() {
   }
 
   useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    let reading = false;
+    let again = false;
+    async function drain() {
+      if (disposed) return;
+      if (reading) { again = true; return; }
+      reading = true;
+      try {
+        do {
+          again = false;
+          const results = await invoke<SelectionResult[]>("take_selection_results");
+          for (const result of results) {
+            if (result.kind === "text") {
+              setDraft(previous => previous ? `${previous}\n\n${result.value}` : result.value);
+              setError("");
+            } else {
+              setError(result.value);
+            }
+          }
+        } while (again && !disposed);
+      } catch (cause) {
+        console.error("Selection delivery failed", cause);
+      } finally { reading = false; }
+    }
+    void listen("quicknote-selection-ready", () => { void drain(); }).then(stop => {
+      if (disposed) stop();
+      else { unlisten = stop; void drain(); }
+    }).catch(cause => console.error("Selection listener failed", cause));
+    const onFocus = () => { void drain(); };
+    window.addEventListener("focus", onFocus);
+    void drain();
+    // Fallback for an event emitted before the webview listener is ready.
+    const timer = window.setInterval(() => { if (document.hasFocus()) void drain(); }, 1000);
+    return () => {
+      disposed = true;
+      unlisten?.();
+      window.removeEventListener("focus", onFocus);
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  useEffect(() => {
     const focusInput = () => inputRef.current?.focus();
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.isComposing) {
@@ -66,6 +112,7 @@ function App() {
       </header>
       <section>
         <h1>Captura una idea.</h1>
+        <span className="selection-hint">Selecciona texto fuera de QuickNote · Ctrl+Shift+C</span>
         <div className="clipboard-actions" aria-busy={busy}>
           <button disabled={busy} onClick={() => void importClipboard("text")}>Importar texto</button>
           <button disabled={busy} onClick={() => void importClipboard("image")}>Importar imagen</button>
@@ -83,7 +130,7 @@ function App() {
           <button onClick={hideWindow}>Ocultar <kbd>Esc</kbd></button>
         </div>
       </section>
-      <footer><span><i /> Borrador en memoria · POC</span><span>Iteración 003</span></footer>
+      <footer><span><i /> Borrador en memoria · POC</span><span>Iteración 004</span></footer>
     </main>
   );
 }
