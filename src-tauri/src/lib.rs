@@ -2,7 +2,7 @@ mod domain;
 mod infrastructure;
 
 use infrastructure::desktop::{clipboard_manager, screen_manager, selection_manager, shortcut_manager, tray_manager, window_manager};
-use infrastructure::persistence::{inbox, workspace};
+use infrastructure::persistence::{inbox, workspace, knowledge};
 use tauri::{AppHandle, Manager, WindowEvent};
 
 #[tauri::command]
@@ -50,6 +50,9 @@ pub fn run() {
             workspace::get_workspace,
             workspace::choose_workspace,
             workspace::save_markdown,
+            knowledge::rebuild_knowledge,
+            knowledge::knowledge_status,
+            knowledge::search_knowledge,
             clipboard_manager::read_clipboard_text,
             clipboard_manager::read_clipboard_image,
             selection_manager::take_selection_results,

@@ -7,7 +7,7 @@ use super::markdown;
 fn config(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(app.path().app_config_dir().map_err(|e| e.to_string())?.join("workspace.json"))
 }
-fn load(app: &AppHandle) -> Result<Option<PathBuf>, String> {
+pub(super) fn load(app: &AppHandle) -> Result<Option<PathBuf>, String> {
     match fs::read(config(app)?) {
         Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("Configuración inválida: {e}")),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),

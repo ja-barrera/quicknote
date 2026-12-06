@@ -5,6 +5,7 @@ import "./App.css";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import ScreenSelector from "./ScreenSelector";
 import CaptureInbox from "./CaptureInbox";
+import KnowledgeIndex from "./KnowledgeIndex";
 import { createDraftWriter, isEmptyDraft } from "./captureDraft";
 import type { CaptureDraft } from "./captureDraft";
 
@@ -23,6 +24,7 @@ function CaptureWindow({ initial }: { initial: CaptureDraft }) {
   const [workspace, setWorkspace] = useState<string | null>(null);
   const [title, setTitle] = useState(initial.title);
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [knowledgeOpen, setKnowledgeOpen] = useState(false);
   const [persistence, setPersistence] = useState<{ state: "saving" | "saved" | "error"; error?: string }>({state:"saved"});
   const snapshot = useMemo<CaptureDraft>(() => ({ title, text: draft, attachment, pending: imageQueue }), [title,draft,attachment,imageQueue]);
   const writer = useMemo(() => createDraftWriter<CaptureDraft>(value => invoke<void>("persist_capture_draft", {draft:value}), (state, error) => setPersistence({state,error:error === undefined ? undefined : String(error)})), []);
@@ -211,8 +213,8 @@ function CaptureWindow({ initial }: { initial: CaptureDraft }) {
         <button className="close" onClick={hideWindow} aria-label="Ocultar QuickNote">×</button>
       </header>
       <section>
-        <div className="inbox-heading"><h1>Captura una idea.</h1><button onClick={() => setInboxOpen(v => !v)}>{inboxOpen ? "Volver al borrador" : "Bandeja…"}</button></div>
-        {inboxOpen ? <CaptureInbox draft={snapshot} canLoad={isEmptyDraft(snapshot) && !busy && !storageBusy} onLoad={loadInboxDraft} onClose={() => setInboxOpen(false)} /> : <>
+        <div className="inbox-heading"><h1>Captura una idea.</h1><div className="knowledge-nav"><button onClick={() => {setKnowledgeOpen(false); setInboxOpen(v => !v);}}>{inboxOpen ? "Volver al borrador" : "Bandeja…"}</button><button onClick={() => {setInboxOpen(false); setKnowledgeOpen(v => !v);}}>{knowledgeOpen ? "Volver" : "Notas…"}</button></div></div>
+        {knowledgeOpen ? <KnowledgeIndex workspace={workspace} /> : inboxOpen ? <CaptureInbox draft={snapshot} canLoad={isEmptyDraft(snapshot) && !busy && !storageBusy} onLoad={loadInboxDraft} onClose={() => setInboxOpen(false)} /> : <>
         <span className="selection-hint">Texto · Ctrl+Shift+C | Región de pantalla · Ctrl+Shift+S</span>
         <div className="clipboard-actions" aria-busy={busy}>
           <button disabled={busy} onClick={() => void importClipboard("text")}>Importar texto</button>
@@ -251,7 +253,7 @@ function CaptureWindow({ initial }: { initial: CaptureDraft }) {
         </>}
         <div className="draft-status" role="status">{persistence.state === "saving" ? "Guardando borrador local…" : persistence.state === "saved" ? "Borrador guardado localmente" : "Borrador sin guardar: " + persistence.error}{persistence.state === "error" && <button onClick={() => writer.retry()}>Reintentar</button>}</div>
       </section>
-      <footer><span><i /> SQLite · Markdown local</span><span>Iteración 008</span></footer>
+      <footer><span><i /> SQLite · Markdown local</span><span>Iteración 009</span></footer>
     </main>
   );
 }

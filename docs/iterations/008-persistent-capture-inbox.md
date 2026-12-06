@@ -9,6 +9,9 @@ Requiere 007 validada. Fase 1: Capture Engine. SQLite mediante rusqlite 0.32.1 c
 - Formato interno JSON/Base64, no es formato final de notas. Límite agregado serializado 64 MiB, texto 4 MiB, 120 caracteres de título, hasta 9 imágenes (1 activa + 8 pendientes), 20 MiB PNG / 16 MP individual. Se valida Base64 y cabecera PNG; el guardado Markdown conserva su decodificación completa. Un exceso se reporta y mantiene la última instantánea confirmada. Reduce imágenes y reintenta.
 - El guardado automático se inicia tras actualizar React, no antes de entregar la captura nativa. Cerrar abruptamente antes de confirmación puede perder cambios recientes. Esperar estado guardado antes de salir. No se intercepta la salida del tray. No se soporta concurrencia entre instancias de QuickNote; usar una instancia. SQLite no cifra los datos ni ofrece borrado seguro; no capturar secretos. El crecimiento de la bandeja y la eficiencia de snapshots grandes se revisarán en fases posteriores. Los adjuntos huérfanos Markdown siguen siendo deuda técnica.
 
+## Resultado de validación
+El usuario confirmó la implementación; TC-066 a TC-073 marcadas correctas, sin observaciones.
+
 ## Validación manual (carpeta de prueba)
 - TC-066: escribir título/texto, importar imagen, esperar estado guardado, salir desde tray y reiniciar. Comparar todo.
 - TC-067: cuatro capturas consecutivas, esperar guardado, reiniciar y revisar orden FIFO y aceptación/rechazo.
