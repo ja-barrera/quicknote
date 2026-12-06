@@ -1,7 +1,8 @@
+mod domain;
 mod infrastructure;
 
 use infrastructure::desktop::{clipboard_manager, screen_manager, selection_manager, shortcut_manager, tray_manager, window_manager};
-use infrastructure::persistence::workspace;
+use infrastructure::persistence::{inbox, workspace};
 use tauri::{AppHandle, Manager, WindowEvent};
 
 #[tauri::command]
@@ -40,6 +41,12 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             hide_capture_window,
+            inbox::load_capture_draft,
+            inbox::persist_capture_draft,
+            inbox::archive_capture,
+            inbox::list_captures,
+            inbox::load_inbox_capture,
+            inbox::delete_inbox_capture,
             workspace::get_workspace,
             workspace::choose_workspace,
             workspace::save_markdown,

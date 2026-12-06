@@ -16,3 +16,6 @@ Las entregas 001–004, 005.1 y 006 fueron confirmadas por el usuario; 005 tuvo 
 - TC-065: probar conflicto de atajo y escalado/múltiples monitores si disponibles; documentar limitaciones.
 
 Cierre de Fase 0: checks obligatorios exitosos, TC-060–064 correctas, TC-065 registrado (incluidos casos no aplicables), riesgos aceptados. No equivale al MVP terminado. Commit: `test(foundation): consolidate regression checks and phase zero exit criteria`.
+
+## Validación final
+Usuario confirmó QA-001 y TC-060–065 correctas, sin observaciones. Fase 0 cerrada.

@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const { createDraftWriter, isEmptyDraft, emptyDraft } = require(process.argv[2]);
+const { imageQueueReducer } = require(process.argv[3]);
+const tick = () => new Promise(resolve => setImmediate(resolve));
+(async () => {
+  assert(isEmptyDraft(emptyDraft));
+  assert(!isEmptyDraft({...emptyDraft,title:'Título'}));
+  const image={width:1,height:1,pngBase64:'example'};
+  assert(!isEmptyDraft({...emptyDraft,attachment:image}));
+  const restored={attachment:image,pending:[image,image],warning:''};
+  assert.deepEqual(imageQueueReducer({attachment:null,pending:[],warning:''},{type:'restore',state:restored}),restored);
+  const calls=[], gates=[], statuses=[];
+  const writer=createDraftWriter(v=>{calls.push(v);return new Promise((resolve,reject)=>gates.push({resolve,reject}));},s=>statuses.push(s));
+  writer.submit(1); writer.submit(2); writer.submit(3);
+  assert.deepEqual(calls,[1]); gates[0].resolve(); await tick(); assert.deepEqual(calls,[1,3]);
+  writer.submit(4); gates[1].reject(new Error('disk')); await tick(); assert.equal(statuses.at(-1),'error');
+  writer.retry(); assert.deepEqual(calls,[1,3,4]); gates[2].resolve(); await tick(); assert.equal(statuses.at(-1),'saved');
+  writer.submit(5); gates[3].reject(new Error('disk')); await tick(); writer.retry(); assert.deepEqual(calls,[1,3,4,5,5]); gates[4].resolve(); await tick(); assert.equal(statuses.at(-1),'saved');
+  console.log('Capture draft: serialization, coalescing, retry, restore and empty-state assertions passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

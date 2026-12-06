@@ -1,24 +1,32 @@
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import ScreenSelector from "./ScreenSelector";
+import CaptureInbox from "./CaptureInbox";
+import { createDraftWriter, isEmptyDraft } from "./captureDraft";
+import type { CaptureDraft } from "./captureDraft";
 
 type SelectionResult = { kind: "text" | "error"; value: string };
 
 import { imageQueueReducer, initialImageQueue, MAX_PENDING_IMAGES } from "./imageQueue";
 import type { CapturedImage } from "./imageQueue";
 
-function CaptureWindow() {
-  const [draft, setDraft] = useState("");
-  const [images, dispatchImage] = useReducer(imageQueueReducer, initialImageQueue);
+function CaptureWindow({ initial }: { initial: CaptureDraft }) {
+  const [draft, setDraft] = useState(initial.text);
+  const [images, dispatchImage] = useReducer(imageQueueReducer, { ...initialImageQueue, attachment: initial.attachment, pending: initial.pending });
   const { attachment, pending: imageQueue, warning } = images;
   const screenPending = imageQueue[0];
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [workspace, setWorkspace] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initial.title);
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const [persistence, setPersistence] = useState<{ state: "saving" | "saved" | "error"; error?: string }>({state:"saved"});
+  const snapshot = useMemo<CaptureDraft>(() => ({ title, text: draft, attachment, pending: imageQueue }), [title,draft,attachment,imageQueue]);
+  const writer = useMemo(() => createDraftWriter<CaptureDraft>(value => invoke<void>("persist_capture_draft", {draft:value}), (state, error) => setPersistence({state,error:error === undefined ? undefined : String(error)})), []);
+  useEffect(() => { writer.submit(snapshot); }, [writer,snapshot]);
   const [storageBusy, setStorageBusy] = useState(false);
   const [saved, setSaved] = useState("");
   const storageLock = useRef(false);
@@ -64,6 +72,13 @@ function CaptureWindow() {
     if (!window.confirm("¿Vaciar el borrador actual? Los archivos guardados no se eliminarán.")) return;
     setDraft(""); setTitle(""); setSaved("");
     dispatchImage({ type: "remove" });
+  }
+
+  function loadInboxDraft(value: CaptureDraft) {
+    if (!isEmptyDraft(snapshot) || storageLock.current || pending.current) return;
+    setTitle(value.title); setDraft(value.text); setSaved("");
+    dispatchImage({type:"restore", state:{attachment:value.attachment,pending:value.pending,warning:""}});
+    setInboxOpen(false);
   }
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -196,7 +211,8 @@ function CaptureWindow() {
         <button className="close" onClick={hideWindow} aria-label="Ocultar QuickNote">×</button>
       </header>
       <section>
-        <h1>Captura una idea.</h1>
+        <div className="inbox-heading"><h1>Captura una idea.</h1><button onClick={() => setInboxOpen(v => !v)}>{inboxOpen ? "Volver al borrador" : "Bandeja…"}</button></div>
+        {inboxOpen ? <CaptureInbox draft={snapshot} canLoad={isEmptyDraft(snapshot) && !busy && !storageBusy} onLoad={loadInboxDraft} onClose={() => setInboxOpen(false)} /> : <>
         <span className="selection-hint">Texto · Ctrl+Shift+C | Región de pantalla · Ctrl+Shift+S</span>
         <div className="clipboard-actions" aria-busy={busy}>
           <button disabled={busy} onClick={() => void importClipboard("text")}>Importar texto</button>
@@ -232,12 +248,27 @@ function CaptureWindow() {
         <div className="actions"><span>{draft.length} caracteres</span>
           <button onClick={hideWindow}>Ocultar <kbd>Esc</kbd></button>
         </div>
+        </>}
+        <div className="draft-status" role="status">{persistence.state === "saving" ? "Guardando borrador local…" : persistence.state === "saved" ? "Borrador guardado localmente" : "Borrador sin guardar: " + persistence.error}{persistence.state === "error" && <button onClick={() => writer.retry()}>Reintentar</button>}</div>
       </section>
-      <footer><span><i /> Markdown local · POC</span><span>Iteración 006</span></footer>
+      <footer><span><i /> SQLite · Markdown local</span><span>Iteración 008</span></footer>
     </main>
   );
 }
 
+function CaptureBootstrap() {
+  const [initial, setInitial] = useState<CaptureDraft | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let disposed = false;
+    setError("");
+    void invoke<CaptureDraft>("load_capture_draft").then(value => { if (!disposed) setInitial(value); }).catch(e => { if (!disposed) setError(String(e)); });
+    return () => { disposed = true; };
+  }, [attempt]);
+  if (initial) return <CaptureWindow initial={initial} />;
+  return <main className="capture-window"><h1>QuickNote</h1><p>{error ? "No se pudo recuperar el borrador local. No se sobrescribirá la base de datos." : "Recuperando borrador local…"}</p>{error && <><small role="alert">{error}</small><button onClick={() => setAttempt(v=>v+1)}>Reintentar</button></>}<button onClick={() => void invoke("hide_capture_window")}>Ocultar</button></main>;
+}
 export default function App() {
-  return getCurrentWindow().label === "screen-selector" ? <ScreenSelector /> : <CaptureWindow />;
+  return getCurrentWindow().label === "screen-selector" ? <ScreenSelector /> : <CaptureBootstrap />;
 }

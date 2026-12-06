@@ -1,5 +1,5 @@
 # Fase 0 — Fundamentos
-Estado: implementación funcional validada por usuario; cierre de calidad pendiente de iteración 007.
+Estado: cerrada. Usuario confirmó QA-001 y TC-060–065 correctas en iteración 007.
 
 | PoC | Entrega | Evidencia |
 |---|---|---|
@@ -20,5 +20,5 @@ Ver `iterations/007-foundation-stabilization.md` para el procedimiento de cierre
 - Markdown y PNG no son una transacción multiarchivo: posible adjunto huérfano ante interrupción. No se actualizan documentos existentes. Rutas no constituyen sandbox frente a cambios externos maliciosos.
 - Sin mediciones verificadas de consumo o latencia; sin pruebas E2E de Windows automatizadas.
 
-## Siguiente fase (propuesta)
+## Siguiente fase
 008: bandeja de capturas persistente y recuperación de borradores; persistir texto, imagen y metadatos antes de procesamiento. SQLite para estado interno, Markdown continúa como fuente de verdad de notas. Migraciones y pruebas de recuperación. 009: gestión e indexación de documentos Markdown, búsqueda textual. Después: proveedor IA simulado y real, propuestas estructuradas y revisión segura. No introducir actualización de notas sin detección de conflictos y revisión previa.
