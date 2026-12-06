@@ -1,116 +1,22 @@
-.logo.vite:hover {
-  filter: drop-shadow(0 0 2em #747bff);
-}
-
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafb);
-}
-:root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-
-  color: #0f0f0f;
-  background-color: #f6f6f6;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
-}
-
-.container {
-  margin: 0;
-  padding-top: 10vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: 0.75s;
-}
-
-.logo.tauri:hover {
-  filter: drop-shadow(0 0 2em #24c8db);
-}
-
-.row {
-  display: flex;
-  justify-content: center;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #535bf2;
-}
-
-h1 {
-  text-align: center;
-}
-
-input,
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
-}
-
-button {
-  cursor: pointer;
-}
-
-button:hover {
-  border-color: #396cd8;
-}
-button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
-}
-
-input,
-button {
-  outline: none;
-}
-
-#greet-input {
-  margin-right: 5px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
-
-  a:hover {
-    color: #24c8db;
-  }
-
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-  }
-  button:active {
-    background-color: #0f0f0f69;
-  }
-}
+ :root { font-family: "Segoe UI", system-ui, sans-serif; color: #f0f1f5; background: #17191f; color-scheme: dark; font-synthesis: none; }
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; margin: 0; }
+button, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; background: transparent; border: 1px solid #353842; border-radius: 6px; padding: 6px 10px; font-size: 12px; }
+button:hover { background: #2b2e38; }
+button:focus-visible { outline: 2px solid #a69bff; outline-offset: 2px; }
+.capture-window { display: flex; flex-direction: column; height: 100%; padding: 16px 20px 12px; border: 1px solid #353842; }
+header, .actions, footer { display: flex; justify-content: space-between; align-items: center; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.mark { display: grid; place-items: center; background: #8174e8; color: white; width: 28px; height: 28px; border-radius: 8px; font-size: 22px; }
+.close { border: 0; font-size: 22px; padding: 0; width: 28px; height: 28px; }
+section { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 10px; padding: 14px 0; }
+h1 { margin: 0; font-size: 18px; font-weight: 600; }
+textarea { flex: 1; min-height: 45px; width: 100%; resize: none; padding: 12px; border: 1px solid #353842; border-radius: 8px; background: #20232b; color: inherit; font-size: 13px; line-height: 1.6; }
+textarea:focus { outline: 1px solid #8174e8; }
+textarea::placeholder, .actions span, footer { color: #a2a6b3; }
+.actions span, footer { font-size: 11px; }
+kbd { border: 1px solid #454854; border-radius: 4px; padding: 2px 4px; font-size: 10px; margin-left: 5px; }
+footer { border-top: 1px solid #353842; padding-top: 10px; }
+footer i { display: inline-block; width: 6px; height: 6px; background: #63b695; border-radius: 50%; margin-right: 5px; }
+small[role="alert"] { color: #ffb5ae; }
